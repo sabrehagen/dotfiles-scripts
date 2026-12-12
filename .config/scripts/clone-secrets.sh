@@ -40,6 +40,7 @@ vcsh clone git@github.com:sabrehagen/dotfiles-git-private 2>/dev/null &
 vcsh clone git@github.com:sabrehagen/dotfiles-gpg 2>/dev/null &
 vcsh clone git@github.com:sabrehagen/dotfiles-gsd 2>/dev/null &
 vcsh clone git@github.com:sabrehagen/dotfiles-handy 2>/dev/null &
+vcsh clone git@github.com:sabrehagen/dotfiles-hermes 2>/dev/null &
 vcsh clone git@github.com:sabrehagen/dotfiles-kwallet 2>/dev/null &
 vcsh clone git@github.com:sabrehagen/dotfiles-mopidy 2>/dev/null &
 vcsh clone git@github.com:sabrehagen/dotfiles-ngrok 2>/dev/null &
@@ -55,6 +56,11 @@ vcsh clone git@github.com:sabrehagen/dotfiles-zsh-private 2>/dev/null &
 
 # Wait for repositories to clone in parallel
 wait
+
+# Restrict access to Hermes credentials and conversation state
+if [ -d $HOME/.hermes ]; then
+  chmod 700 $HOME/.hermes
+fi
 
 # Reload shell environment
 source $HOME/.zshenv

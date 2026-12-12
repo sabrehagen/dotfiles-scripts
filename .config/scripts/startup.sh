@@ -120,6 +120,15 @@ tmux new-session \
   handy --start-hidden \
   2>/dev/null
 
+# Start hermes
+if [ $HOSTNAME = erika ]; then
+  tmux new-session \
+    -d \
+    -s hermes \
+    hermes gateway run \
+    2>/dev/null
+fi
+
 # Start hintsd
 tmux new-session \
   -d \
