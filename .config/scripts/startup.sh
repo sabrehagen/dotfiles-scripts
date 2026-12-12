@@ -143,15 +143,6 @@ tmux new-session \
   $HOME/.config/scripts/hotplug-focusrite.sh \
   2>/dev/null
 
-# Repair serial-identified OBS cameras after USB reconnects in the container.
-if [ -f "$HOME/.config/obs-studio/camera-recovery.json" ]; then
-  tmux new-session \
-    -d \
-    -s obs-camera-recovery \
-    "sudo /usr/bin/python3 -u '$HOME/.config/obs-studio/scripts/obs-camera-recovery.py' '$HOME/.config/obs-studio/camera-recovery.json' >> '$HOME/.log/obs-camera-recovery.log' 2>&1" \
-    2>/dev/null
-fi
-
 # Start hotplug microphone
 # tmux new-session \
 #   -d \
@@ -185,6 +176,13 @@ true || tmux new-session \
   -d \
   -s disable-mouse \
   $HOME/.config/scripts/disable-mouse.sh \
+  2>/dev/null
+
+# Start obs camera recovery
+tmux new-session \
+  -d \
+  -s obs-camera-recovery \
+  $HOME/.config/obs-studio/scripts/obs-camera-recovery.sh \
   2>/dev/null
 
 # Start ollama
