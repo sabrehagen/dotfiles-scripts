@@ -295,7 +295,7 @@ tmux new-session \
   -d \
   -e T3CODE_SERVER_BROWSER_SANDBOX=0 \
   -s t3code \
-  $HOME/.local/bin/t3code serve --base-dir $HOME/.t3/server \
+  t3code serve --base-dir $HOME/.t3/server \
   2>/dev/null
 
 # Start tailscale
