@@ -1,8 +1,0 @@
-export T3CODE_HOME=$HOME/.t3/desktop
-# Built from sabrehagen/t3code; keep upstream nightlies from replacing it
-export T3CODE_DISABLE_AUTO_UPDATE=1
-if [ "$1" = serve ]; then
-  export ELECTRON_RUN_AS_NODE=1
-  exec /usr/bin/t3code /usr/lib/t3code/resources/app.asar/apps/server/dist/bin.mjs "$@"
-fi
-exec /usr/bin/t3code --no-sandbox "$@"
