@@ -57,11 +57,6 @@ vcsh clone git@github.com:sabrehagen/dotfiles-zsh-private 2>/dev/null &
 # Wait for repositories to clone in parallel
 wait
 
-# Restrict access to Hermes credentials and conversation state
-if [ -d $HOME/.hermes ]; then
-  chmod 700 $HOME/.hermes
-fi
-
 # Reload shell environment
 source $HOME/.zshenv
 
