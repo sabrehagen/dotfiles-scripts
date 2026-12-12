@@ -13,6 +13,8 @@ wal -n -i ${1-$HOME/.local/share/wallpapers} --saturate 0.3
   THEME_NAME=warna-$(date +%N)
   ln -s warna $HOME/.themes/$THEME_NAME
   sed -i "s;Net/ThemeName .*;Net/ThemeName \"$THEME_NAME\";" $HOME/.xsettingsd
+  # Refresh Git's index after the theme-name filter normalizes this change
+  vcsh dotfiles-x11 add -- $HOME/.xsettingsd
   pkill -HUP xsettingsd
 ) &
 
