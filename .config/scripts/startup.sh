@@ -94,7 +94,7 @@ if [ $SECRETS_EXIST -eq 0 ]; then
   tmux new-session \
     -d \
     -s gcsf \
-    gcsf mount $HOME/gdrive --session enigmalabs \
+    $HOME/.config/gcsf/mount.sh \
     2>/dev/null
 fi
 
