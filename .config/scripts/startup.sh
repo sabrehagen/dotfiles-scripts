@@ -288,14 +288,6 @@ tmux new-session \
   sudo /usr/sbin/sshd -D -e \
   2>/dev/null
 
-# Start t3 code server
-tmux new-session \
-  -d \
-  -e T3CODE_SERVER_BROWSER_SANDBOX=0 \
-  -s t3code \
-  t3code serve --base-dir $HOME/.t3/server --tailscale-serve \
-  2>/dev/null
-
 # Start tailscale
 if [ $SECRETS_EXIST -eq 0 ]; then
   # Start tailscaled
@@ -307,6 +299,16 @@ if [ $SECRETS_EXIST -eq 0 ]; then
 
   # Join tailscale network
   $HOME/.local/bin/tailscale-up 2>/dev/null &
+fi
+
+# Start t3 code server
+if [ $SECRETS_EXIST -eq 0 ]; then
+  tmux new-session \
+    -d \
+    -e T3CODE_SERVER_BROWSER_SANDBOX=0 \
+    -s t3code \
+    zsh -c 'exec t3code serve --base-dir $HOME/.t3/server --tailscale-serve' \
+    2>/dev/null
 fi
 
 # Start transmission
