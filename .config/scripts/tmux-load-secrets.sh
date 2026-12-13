@@ -12,5 +12,5 @@ source $HOME/.zshenv-private
 sed -nE 's/^export ([A-Za-z_][A-Za-z0-9_]*)=.*/\1/p' $HOME/.zshenv-private | \
   sort -u | \
   while IFS= read -r VAR; do
-    tmux set-environment -g "$VAR" "$(printenv "$VAR")" 2>/dev/null
+    tmux set-environment -g $VAR "$(printenv $VAR)" 2>/dev/null
   done
