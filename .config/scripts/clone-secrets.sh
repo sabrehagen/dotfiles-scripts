@@ -60,5 +60,13 @@ wait
 # Reload shell environment
 source $HOME/.zshenv
 
+# Export private environment variables to tmux server
+if [ -f $HOME/.zshenv-private ]; then
+  sed -nE 's/^export ([A-Za-z_][A-Za-z0-9_]*)=.*/\1/p' $HOME/.zshenv-private | sort -u | while IFS= read -r VAR; do
+    tmux set-environment -g "$VAR" "$(printenv "$VAR")" 2>/dev/null
+  done
+  unset VAR
+fi
+
 # Start services that depend on private secrets
 $HOME/.config/scripts/startup.sh
