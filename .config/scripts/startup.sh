@@ -1,3 +1,6 @@
+# Host that runs server-only services
+SERVER_HOSTNAME=erika
+
 # Start the tmux server for daemonised services
 tmux start-server
 
@@ -99,7 +102,7 @@ if [ $SECRETS_EXIST -eq 0 ]; then
 fi
 
 # Start github actions runners
-if [ $SECRETS_EXIST -eq 0 ] && [ $HOSTNAME = erika ]; then
+if [ $SECRETS_EXIST -eq 0 ] && [ $HOSTNAME = $SERVER_HOSTNAME ]; then
   tmux new-session \
     -d \
     -s github-actions-runner-desktop-environment \
@@ -121,7 +124,7 @@ tmux new-session \
   2>/dev/null
 
 # Start hermes
-if [ $HOSTNAME = erika ]; then
+if [ $HOSTNAME = $SERVER_HOSTNAME ]; then
   tmux new-session \
     -d \
     -s hermes \
