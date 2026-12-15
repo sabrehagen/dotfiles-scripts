@@ -8,7 +8,7 @@ PASSTHROUGH_CLASSES = {'Alacritty'}
 
 # Per-app binding exclusions
 CLASS_EXCLUDES = {
-    'Cursor': {'ctrl+shift+j'},
+    'cursor': {'ctrl+shift+j'},
 }
 
 # Bindings: pressing the bindkey synthesizes the sentkey into the focused window
@@ -26,15 +26,12 @@ BINDINGS = [
     ('alt+s', 'alt+d'),
     ('alt+b', 'ctrl+Left'),
     ('ctrl+shift+w', 'ctrl+w'),
-    ('ctrl+shift+h', 'shift+Left'),
     ('ctrl+shift+f', 'shift+Right'),
     ('ctrl+shift+e', 'shift+End'),
-    ('ctrl+shift+d', 'shift+Right'),
     ('ctrl+shift+b', 'shift+Left'),
     ('ctrl+shift+a', 'ctrl+a'),
     ('ctrl+shift+j', 'shift+Return'),
     ('alt+shift+f', 'ctrl+shift+Right'),
-    ('alt+shift+d', 'ctrl+shift+Right'),
     ('alt+shift+b', 'ctrl+shift+Left'),
 ]
 
