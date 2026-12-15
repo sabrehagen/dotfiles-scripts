@@ -6,6 +6,11 @@ from Xlib.protocol import event
 # Apps where bindings are disabled because they already handle emacs keys natively
 PASSTHROUGH_CLASSES = {'Alacritty'}
 
+# Per-app binding exclusions
+CLASS_EXCLUDES = {
+    'Cursor': {'ctrl+shift+j'},
+}
+
 # Bindings: pressing the bindkey synthesizes the sentkey into the focused window
 BINDINGS = [
     ('ctrl+w', 'ctrl+BackSpace'),
@@ -61,7 +66,9 @@ def parse(combo):
 # Pre-parse all bindings into a lookup table and track current grab state
 grabs = [(parse(b), parse(s)) for b, s in BINDINGS]
 binding_map = dict(grabs)
-grabbed = False
+class_excludes = {cls: {parse(b) for b in keys} for cls, keys in CLASS_EXCLUDES.items()}
+all_keys = set(binding_map)
+grabbed = set()
 
 
 # Get the currently focused top-level X window via _NET_ACTIVE_WINDOW
@@ -87,24 +94,28 @@ def focused_class():
     return parts[-1] if parts else None
 
 
-# Register or unregister passive grabs for every binding crossed with every ignorable-mod combo
-def set_grabs(on):
+# Register or unregister passive grabs for the delta between current and desired bindings
+def set_grabs(desired):
     global grabbed
-    if on == grabbed:
+    if desired == grabbed:
         return
-    for (mods, kc), _ in grabs:
+    for mods, kc in grabbed - desired:
         for extra in IGNORE_MODS:
-            if on:
-                root.grab_key(kc, mods | extra, True, X.GrabModeAsync, X.GrabModeAsync)
-            else:
-                root.ungrab_key(kc, mods | extra)
-    grabbed = on
+            root.ungrab_key(kc, mods | extra)
+    for mods, kc in desired - grabbed:
+        for extra in IGNORE_MODS:
+            root.grab_key(kc, mods | extra, True, X.GrabModeAsync, X.GrabModeAsync)
+    grabbed = desired
     d.sync()
 
 
-# Toggle grabs based on whether the focused window is in PASSTHROUGH_CLASSES
+# Update grabs based on the focused window class
 def update_grabs():
-    set_grabs(focused_class() not in PASSTHROUGH_CLASSES)
+    cls = focused_class()
+    if cls in PASSTHROUGH_CLASSES:
+        set_grabs(set())
+    else:
+        set_grabs(all_keys - class_excludes.get(cls, set()))
 
 
 # Send the destination key directly to the focused window, bypassing all grabs
