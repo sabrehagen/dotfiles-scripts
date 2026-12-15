@@ -50,6 +50,7 @@ vcsh clone git@github.com:sabrehagen/dotfiles-omp 2>/dev/null &
 vcsh clone git@github.com:sabrehagen/dotfiles-op 2>/dev/null &
 vcsh clone git@github.com:sabrehagen/dotfiles-openvpn 2>/dev/null &
 vcsh clone git@github.com:sabrehagen/dotfiles-pi 2>/dev/null &
+vcsh clone git@github.com:sabrehagen/dotfiles-rclone 2>/dev/null &
 vcsh clone git@github.com:sabrehagen/dotfiles-slack-tui 2>/dev/null &
 vcsh clone git@github.com:sabrehagen/dotfiles-tailscale 2>/dev/null &
 vcsh clone git@github.com:sabrehagen/dotfiles-x2x 2>/dev/null &
