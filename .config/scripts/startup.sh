@@ -92,15 +92,6 @@ tmux new-session \
   $HOME/.config/scripts/emacs-keys.py \
   2>/dev/null
 
-# Start gcsf
-if [ $SECRETS_EXIST -eq 0 ]; then
-  tmux new-session \
-    -d \
-    -s gcsf \
-    $HOME/.config/gcsf/mount.sh \
-    2>/dev/null
-fi
-
 # Start github actions runners
 if [ $SECRETS_EXIST -eq 0 ] && [ $HOSTNAME = $SERVER_HOSTNAME ]; then
   tmux new-session \
@@ -252,6 +243,15 @@ tmux new-session \
   -s postgres \
   sudo pg_ctlcluster 16 main start --foreground \
   2>/dev/null
+
+# Start rclone
+if [ $SECRETS_EXIST -eq 0 ]; then
+  tmux new-session \
+    -d \
+    -s rclone \
+    $HOME/.config/rclone/mount.sh \
+    2>/dev/null
+fi
 
 # Start redshift
 tmux new-session \
