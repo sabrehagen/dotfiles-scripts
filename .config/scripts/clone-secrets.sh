@@ -46,6 +46,7 @@ vcsh clone git@github.com:sabrehagen/dotfiles-mopidy 2>/dev/null &
 vcsh clone git@github.com:sabrehagen/dotfiles-ngrok 2>/dev/null &
 vcsh clone git@github.com:sabrehagen/dotfiles-nicotine 2>/dev/null &
 vcsh clone git@github.com:sabrehagen/dotfiles-ollama 2>/dev/null &
+vcsh clone git@github.com:sabrehagen/dotfiles-omp 2>/dev/null &
 vcsh clone git@github.com:sabrehagen/dotfiles-op 2>/dev/null &
 vcsh clone git@github.com:sabrehagen/dotfiles-openvpn 2>/dev/null &
 vcsh clone git@github.com:sabrehagen/dotfiles-pi 2>/dev/null &
