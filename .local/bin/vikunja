@@ -1,0 +1,13 @@
+export VIKUNJA_SERVICE_INTERFACE=127.0.0.1:3456
+export VIKUNJA_SERVICE_PUBLICURL=http://localhost:3456/
+export VIKUNJA_SERVICE_ROOTPATH=$HOME/.local/share/vikunja
+
+# Use tailscale hostname when served over tailscale
+if [ $HOSTNAME = $SERVER_HOSTNAME ] && tmux has-session -t tailscaled 2>/dev/null; then
+  until TAILSCALE_DNS=$(tailscale status --json 2>/dev/null | jq --raw-output '.Self.DNSName // empty | rtrimstr(".")') && test ${TAILSCALE_DNS:+x}; do
+    sleep 0.1
+  done
+  export VIKUNJA_SERVICE_PUBLICURL=https://$TAILSCALE_DNS:3456/
+fi
+
+exec /usr/local/bin/vikunja "$@"

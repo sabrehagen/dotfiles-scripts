@@ -1,6 +1,3 @@
-# Host that runs server-only services
-SERVER_HOSTNAME=erika
-
 # Start the tmux server for daemonised services
 tmux start-server
 
@@ -336,6 +333,13 @@ tmux new-session \
   --ignore-scrolling \
   --not kdenlive \
   --timeout 0.15 \
+  2>/dev/null
+
+# Start vikunja
+tmux new-session \
+  -d \
+  -s vikunja \
+  vikunja \
   2>/dev/null
 
 # Start vnc client
