@@ -358,15 +358,6 @@ tmux new-session \
   $HOME/.config/scripts/wallpaper-daemon.sh \
   2>/dev/null
 
-# Start x2x
-if [ $HOSTNAME = linux ]; then
-  tmux new-session \
-    -d \
-    -s x2x \
-    $HOME/.config/x2x/start.sh \
-    2>/dev/null
-fi
-
 # Start xautolock
 tmux new-session \
   -d \
