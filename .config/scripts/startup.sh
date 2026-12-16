@@ -318,11 +318,13 @@ tmux new-session \
   2>/dev/null
 
 # Start vikunja
-tmux new-session \
-  -d \
-  -s vikunja \
-  vikunja \
-  2>/dev/null
+if [ $HOSTNAME = $SERVER_HOSTNAME ]; then
+  tmux new-session \
+    -d \
+    -s vikunja \
+    vikunja \
+    2>/dev/null
+fi
 
 # Start vnc client
 tmux new-session \
