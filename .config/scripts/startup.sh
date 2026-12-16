@@ -59,15 +59,6 @@ until xset -q >/dev/null; do sleep 0.1; done
 # Check if secrets required for private services exist
 SECRETS_EXIST=$(test -d $HOME/.ssh-private; echo $?)
 
-# Start cloudflared
-if [ $SECRETS_EXIST -eq 0 ]; then
-  tmux new-session \
-    -d \
-    -s cloudflared \
-    cloudflared-tunnel \
-    2>/dev/null
-fi
-
 # Start desktop environment shell
 tmux new-session \
   -d \
@@ -175,15 +166,6 @@ tmux new-session \
   -s obs-camera-recovery \
   $HOME/.config/obs-studio/scripts/obs-camera-recovery.sh \
   2>/dev/null
-
-# Start ollama
-if [ $SECRETS_EXIST -eq 0 ]; then
-  tmux new-session \
-    -d \
-    -s ollama \
-    ollama serve \
-    2>/dev/null
-fi
 
 # Start op session daemon
 tmux new-session \
