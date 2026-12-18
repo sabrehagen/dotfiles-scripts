@@ -245,6 +245,15 @@ tmux new-session \
   redshift -l 48.8619:2.4506 -t 6500:3600 \
   2>/dev/null
 
+# Start screenpipe
+if [ $HOSTNAME != $SERVER_HOSTNAME ]; then
+  tmux new-session \
+    -d \
+    -s screenpipe \
+    screenpipe \
+    2>/dev/null
+fi
+
 # Start ssh-agent
 tmux new-session \
   -d \
