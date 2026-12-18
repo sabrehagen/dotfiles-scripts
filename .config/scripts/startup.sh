@@ -80,18 +80,12 @@ tmux new-session \
   $HOME/.config/scripts/emacs-keys.py \
   2>/dev/null
 
-# Start github actions runners
+# Start github actions runner
 if [ $SECRETS_EXIST -eq 0 ] && [ $HOSTNAME = $SERVER_HOSTNAME ]; then
   tmux new-session \
     -d \
     -s github-actions-runner-desktop-environment \
     github-actions-runner sabrehagen desktop-environment \
-    2>/dev/null
-
-  tmux new-session \
-    -d \
-    -s github-actions-runner-firefox-android \
-    github-actions-runner sabrehagen firefox-android \
     2>/dev/null
 fi
 
