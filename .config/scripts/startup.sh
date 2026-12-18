@@ -146,6 +146,7 @@ tmux new-session \
   2>/dev/null
 
 # Start jobber
+sudo mkdir --parents /usr/local/var
 tmux new-session \
   -d \
   -s jobber \
