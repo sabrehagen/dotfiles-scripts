@@ -95,6 +95,16 @@ if [ $SECRETS_EXIST -eq 0 ] && [ $HOSTNAME = $SERVER_HOSTNAME ]; then
     2>/dev/null
 fi
 
+# Start gnome-keyring
+tmux new-session \
+  -d \
+  -s gnome-keyring \
+  gnome-keyring-daemon \
+  --components secrets \
+  --foreground \
+  --start \
+  2>/dev/null
+
 # Start handy
 tmux new-session \
   -d \
