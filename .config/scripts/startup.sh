@@ -245,22 +245,6 @@ tmux new-session \
   redshift -l 48.8619:2.4506 -t 6500:3600 \
   2>/dev/null
 
-# Start screenpipe
-true || tmux new-session \
-  -d \
-  -s screenpipe \
-  screenpipe \
-  2>/dev/null
-
-# Start screenpipe ui
-if [ $SECRETS_EXIST -eq 0 ]; then
-  true || tmux new-session \
-    -d \
-    -s screenpipe-ui \
-    npm --prefix $DESKTOP_ENVIRONMENT_SOURCE_SCREENPIPE/examples/typescript/vercel-ai-chatbot run start -- --port 3003 \
-    2>/dev/null
-fi
-
 # Start ssh-agent
 tmux new-session \
   -d \
