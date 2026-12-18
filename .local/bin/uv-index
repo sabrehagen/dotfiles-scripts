@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+from datetime import datetime
+import json
+import shutil
+import urllib.request
+from zoneinfo import ZoneInfo
+
+API_URL = 'https://uvdata.arpansa.gov.au/api/uvlevel/?longitude=151.1&latitude=-34.04&date={}'
+
+HEIGHT = 17
+START_MIN = 360
+SPAN_MIN = 840
+
+BANDS = [
+    (11, 16, (224, 219, 249), 13, 'Extreme'),
+    (8, 10, (242, 184, 191), 9, 'Very High'),
+    (6, 7, (253, 225, 191), 6, 'High'),
+    (3, 5, (249, 245, 194), 4, 'Moderate'),
+    (0, 2, (212, 242, 188), 1, 'Low'),
+]
+
+FORECAST_RGB = (0, 18, 116)
+MEASURED_RGB = (0, 142, 204)
+BADGE_BG = (26, 69, 126)
+BADGE_FG = (255, 255, 255)
+BADGE_NUM_FG = (255, 230, 0)
+RESET = '\x1b[0m'
+
+DOT_BITS = (
+    (0x01, 0x08),
+    (0x02, 0x10),
+    (0x04, 0x20),
+    (0x40, 0x80),
+)
+
+
+def fg(rgb):
+    return f'\x1b[38;2;{rgb[0]};{rgb[1]};{rgb[2]}m'
+
+
+def bg(rgb):
+    return f'\x1b[48;2;{rgb[0]};{rgb[1]};{rgb[2]}m'
+
+
+def band_bg(uv_row):
+    for lo, hi, color, _, _ in BANDS:
+        if lo <= uv_row <= hi:
+            return color
+    return BANDS[-1][2]
+
+
+def parse_minutes(ts):
+    hh, mm = ts.split()[1].split(':')
+    return int(hh) * 60 + int(mm) - START_MIN
+
+
+def uv_to_py(uv):
+    return max(0, min(HEIGHT * 4 - 1, int((16.5 - uv) * 4)))
+
+
+def min_to_px(minute, width):
+    return max(0, min(width * 2 - 1, int(minute * width * 2 / SPAN_MIN)))
+
+
+def plot_dot(grid, px, py):
+    grid[py // 4][px // 2] |= DOT_BITS[py % 4][px % 2]
+
+
+def draw_line(grid, x0, y0, x1, y1, dashed=False):
+    dx = abs(x1 - x0)
+    dy = abs(y1 - y0)
+    sx = 1 if x0 < x1 else -1
+    sy = 1 if y0 < y1 else -1
+    err = dx - dy
+    x, y = x0, y0
+    while True:
+        if not dashed or (x // 2) % 2 == 0:
+            plot_dot(grid, x, y)
+        if x == x1 and y == y1:
+            break
+        e2 = 2 * err
+        if e2 > -dy:
+            err -= dy
+            x += sx
+        if e2 < dx:
+            err += dx
+            y += sy
+
+
+def main():
+    term_cols = shutil.get_terminal_size((74, 24)).columns
+    width = min(70, max(28, ((term_cols - 4) // 14) * 14))
+
+    today = datetime.now(ZoneInfo('Australia/Sydney')).strftime('%Y-%m-%d')
+    with urllib.request.urlopen(API_URL.format(today)) as resp:
+        data = json.load(resp)
+
+    forecast_grid = [[0] * width for _ in range(HEIGHT)]
+    measured_grid = [[0] * width for _ in range(HEIGHT)]
+
+    any_measured = False
+    prev_f = None
+    prev_m = None
+    for pt in data['GraphData']:
+        minute = parse_minutes(pt['Date'])
+        if not (0 <= minute < SPAN_MIN):
+            continue
+        px = min_to_px(minute, width)
+
+        f_val = pt['Forecast']
+        if f_val is not None:
+            py = uv_to_py(f_val)
+            if prev_f is not None and minute - prev_f[0] <= 5:
+                draw_line(forecast_grid, prev_f[1], prev_f[2], px, py, dashed=True)
+            elif (px // 2) % 2 == 0:
+                plot_dot(forecast_grid, px, py)
+            prev_f = (minute, px, py)
+        else:
+            prev_f = None
+
+        m_val = pt['Measured']
+        if m_val is not None:
+            any_measured = True
+            py = uv_to_py(m_val)
+            if prev_m is not None and minute - prev_m[0] <= 5:
+                draw_line(measured_grid, prev_m[1], prev_m[2], px, py)
+            else:
+                plot_dot(measured_grid, px, py)
+            prev_m = (minute, px, py)
+        else:
+            prev_m = None
+
+    overlays = {}
+    for _, _, color, label_uv, label in BANDS:
+        row = 16 - label_uv
+        start_col = width - len(label) - 1
+        style = f'\x1b[1m{fg((0, 0, 0))}{bg(color)}'
+        for i, ch in enumerate(label):
+            overlays[(row, start_col + i)] = (ch, style)
+
+    current_uv = data.get('CurrentUVIndex')
+    current_dt = data.get('CurrentDateTime') or ''
+    max_uv = data.get('MaximumUVLevel')
+    max_dt = data.get('MaximumUVLevelDateTime') or ''
+
+    if any_measured and current_uv and float(current_uv) >= 0.5:
+        badge_num = str(int(float(current_uv) + 0.5))
+        badge_col = 2
+        badge_w = 7
+        extreme_bg = bg(BANDS[0][2])
+        for i, ch in enumerate('CURRENT'):
+            overlays[(1, badge_col + i)] = (ch, f'\x1b[1m{fg((0, 0, 0))}{extreme_bg}')
+        for row, text, style in (
+            (2, '  U V  ', f'\x1b[1m{fg(BADGE_FG)}{bg(BADGE_BG)}'),
+            (3, ' INDEX ', f'{fg(BADGE_FG)}{bg(BADGE_BG)}'),
+            (4, badge_num.center(badge_w), f'\x1b[1m{fg(BADGE_NUM_FG)}{bg(BADGE_BG)}'),
+        ):
+            for i, ch in enumerate(text):
+                overlays[(row, badge_col + i)] = (ch, style)
+
+    header = f'Sydney UV Index ({today})'
+    if any_measured:
+        curr_time = current_dt.split()[1]
+        max_time = max_dt.split()[1]
+        header += f'  Current: {current_uv} at {curr_time}  Max: {max_uv} at {max_time}'
+    print(f'\x1b[1m{header}{RESET}')
+
+    for row in range(HEIGHT):
+        uv_val = 16 - row
+        row_bg = bg(band_bg(uv_val))
+        parts = [f'{uv_val:2d} ┤']
+        for col in range(width):
+            if (row, col) in overlays:
+                ch, style = overlays[(row, col)]
+                parts.append(f'{style}{ch}{RESET}')
+            elif measured_grid[row][col]:
+                parts.append(f'{row_bg}{fg(MEASURED_RGB)}{chr(0x2800 | measured_grid[row][col])}{RESET}')
+            elif forecast_grid[row][col]:
+                parts.append(f'{row_bg}{fg(FORECAST_RGB)}{chr(0x2800 | forecast_grid[row][col])}{RESET}')
+            else:
+                parts.append(f'{row_bg} {RESET}')
+        print(''.join(parts))
+
+    tick_hours = (6, 9, 12, 15, 18)
+    tick_cols = {int((h - 6) * width / 14): f'{h:02d}:00' for h in tick_hours}
+    axis = ['┬' if c in tick_cols else '─' for c in range(width)]
+    print('   └' + ''.join(axis))
+
+    labels = [' '] * (width + 6)
+    for col, text in tick_cols.items():
+        pos = max(0, 4 + col - len(text) // 2)
+        for i, ch in enumerate(text):
+            labels[pos + i] = ch
+    print(''.join(labels).rstrip())
+
+    print(
+        f'    {bg((240, 240, 240))}{fg(FORECAST_RGB)} ┅┅ {RESET} Calculated UV level'
+        f'    {bg((240, 240, 240))}{fg(MEASURED_RGB)} ━━ {RESET} Measured UV level'
+    )
+
+
+if __name__ == '__main__':
+    main()
