@@ -260,13 +260,18 @@ tmux new-session \
   sudo /usr/sbin/sshd -D -e \
   2>/dev/null
 
-# Start t3 code server
+# Start t3 code servers
 if [ $SECRETS_EXIST -eq 0 ]; then
   tmux new-session \
     -d \
-    -e T3CODE_SERVER_BROWSER_SANDBOX=0 \
     -s t3code \
     t3code serve --base-dir $HOME/.t3/server --tailscale-serve \
+    2>/dev/null
+
+  tmux new-session \
+    -d \
+    -s t3code-security \
+    t3code serve --base-dir $HOME/.t3/server-security --port 3774 --tailscale-serve --tailscale-serve-port 3774 \
     2>/dev/null
 fi
 
