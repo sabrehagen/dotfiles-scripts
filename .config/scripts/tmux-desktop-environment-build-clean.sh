@@ -7,6 +7,8 @@ SESSION_NAME=desktop-environment-build-clean-$(date +%s)
 tmux new-session \
   -d \
   -s $SESSION_NAME \
+  -x 108 \
+  -y 50 \
   zsh -c "\
     BUILDKIT_PROGRESS=plain $HOME/repositories/sabrehagen/desktop-environment/docker/scripts/build-clean.sh 2>&1 | grcat conf.dockerbuild; \
     $HOME/.config/scripts/host-ssh.sh 'kill -STOP \$(pgrep gotop | sort -nr | head -n1)'; \
@@ -16,4 +18,4 @@ tmux new-session \
 
 # Open a gotop host network monitor in the build session
 tmux split-window -t $SESSION_NAME $HOME/.config/scripts/host-network.sh
-tmux resize-pane -t $SESSION_NAME:1 -y 5
+tmux resize-pane -t $SESSION_NAME:1 -y 11
