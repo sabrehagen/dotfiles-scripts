@@ -1,5 +1,5 @@
 # Require keyring secrets before launch
-if [ ! -f $HOME/.local/share/keyrings/default ]; then
+if ! secret-tool lookup application chromium >/dev/null 2>&1; then
   notify-send 'Thorium Browser' 'Login required for browser keyring access'
   exit 1
 fi
