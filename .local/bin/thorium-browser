@@ -1,6 +1,6 @@
 # Require keyring secrets before launch
 if [ ! -f $HOME/.local/share/keyrings/default ]; then
-  notify-send 'Thorium Browser' 'Keyring missing — run clone-secrets first'
+  notify-send 'Thorium Browser' 'Login required for browser keyring access'
   exit 1
 fi
 
