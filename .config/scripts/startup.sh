@@ -84,6 +84,7 @@ tmux new-session \
 if [ $SECRETS_EXIST -eq 0 ] && [ $HOSTNAME = $SERVER_HOSTNAME ]; then
   tmux new-session \
     -d \
+    -e BUILDX_BUILDER=ci \
     -s github-actions-runner-desktop-environment \
     github-actions-runner sabrehagen desktop-environment \
     2>/dev/null
