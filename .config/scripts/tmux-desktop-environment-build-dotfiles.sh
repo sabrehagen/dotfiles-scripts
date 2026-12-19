@@ -9,7 +9,7 @@ tmux new-session \
   -d \
   -s $SESSION_NAME \
   zsh -c "\
-    BUILDKIT_PROGRESS=plain $HOME/repositories/sabrehagen/desktop-environment/docker/scripts/build-dotfiles.sh; \
+    BUILDKIT_PROGRESS=plain $HOME/repositories/sabrehagen/desktop-environment/docker/scripts/build-dotfiles.sh 2>&1 | grcat conf.dockerbuild; \
     $HOME/.config/scripts/host-ssh.sh pkill -STOP -x $GOTOP_PROCESS; \
     sleep infinity \
   " \
