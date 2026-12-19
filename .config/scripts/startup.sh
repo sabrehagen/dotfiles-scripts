@@ -271,7 +271,7 @@ tmux new-session \
   2>/dev/null
 
 # Start t3 code servers
-if [ $SECRETS_EXIST -eq 0 ]; then
+if [ $SECRETS_EXIST -eq 0 ] && [ $HOSTNAME = $SERVER_HOSTNAME ]; then
   tmux new-session \
     -d \
     -s t3code \
