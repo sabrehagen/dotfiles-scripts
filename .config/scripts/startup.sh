@@ -1,3 +1,8 @@
+# Symlink host user home directory when container user differs
+if test ${DESKTOP_ENVIRONMENT_HOST_USER:+x} && [ $DESKTOP_ENVIRONMENT_HOST_USER != $USER ] && [ ! -e /home/$DESKTOP_ENVIRONMENT_HOST_USER ]; then
+  sudo ln --symbolic $HOME /home/$DESKTOP_ENVIRONMENT_HOST_USER
+fi
+
 # Start the tmux server for daemonised services
 tmux start-server
 
