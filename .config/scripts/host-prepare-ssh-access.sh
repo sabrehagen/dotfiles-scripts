@@ -7,7 +7,7 @@ if [ -f $PRIVATE_KEY_PATH ]; then
 fi
 
 # Prompt for user input to ensure we're running in an interactive shell
-read -s -p "$USER@localhost's password: " PASSWORD
+read -s -p "${DESKTOP_ENVIRONMENT_HOST_USER-$USER}@localhost's password: " PASSWORD
 
 # Do not create private key if host password was not provided
 if [ -z $PASSWORD ]; then
@@ -23,4 +23,4 @@ ssh-keygen \
   -t rsa
 
 # Copy public key to server's authorized_keys
-sshpass -p $PASSWORD ssh-copy-id -i $PRIVATE_KEY_PATH $USER@$($HOME/.config/scripts/host-ip.sh) 2>/dev/null
+sshpass -p $PASSWORD ssh-copy-id -i $PRIVATE_KEY_PATH ${DESKTOP_ENVIRONMENT_HOST_USER-$USER}@$($HOME/.config/scripts/host-ip.sh) 2>/dev/null
