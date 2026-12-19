@@ -98,7 +98,7 @@ if [ $SECRETS_EXIST -eq 0 ]; then
     gnome-keyring-daemon \
     --components secrets \
     --foreground \
-    --start \
+    --replace \
     2>/dev/null
 fi
 
