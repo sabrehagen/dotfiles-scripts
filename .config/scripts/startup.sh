@@ -59,6 +59,27 @@ until xset -q >/dev/null; do sleep 0.1; done
 # Check if secrets required for private services exist
 SECRETS_EXIST=$(test -d $HOME/.ssh-private; echo $?)
 
+# Start cron dotfiles build watcher
+tmux new-session \
+  -d \
+  -s cron-dotfiles-build \
+  $HOME/.config/scripts/cron-desktop-environment-build-dotfiles-trigger.sh \
+  2>/dev/null
+
+# Start cron vcsh update
+tmux new-session \
+  -d \
+  -s cron-vcsh-update \
+  $HOME/.config/scripts/cron-vcsh-update.sh \
+  2>/dev/null
+
+# Start cron wallpaper rotation
+tmux new-session \
+  -d \
+  -s cron-wallpaper \
+  $HOME/.config/scripts/cron-wallpaper.sh \
+  2>/dev/null
+
 # Start desktop environment shell
 tmux new-session \
   -d \
@@ -144,13 +165,6 @@ tmux new-session \
   -d \
   -s hotplug-monitor \
   $HOME/.config/scripts/hotplug-monitor.sh \
-  2>/dev/null
-
-# Start jobber
-tmux new-session \
-  -d \
-  -s jobber \
-  jobberrunner \
   2>/dev/null
 
 # Start mpd

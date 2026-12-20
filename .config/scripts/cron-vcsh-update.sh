@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-# vcsh-update.sh - pull all vcsh repos and send desktop notifications
+# cron-vcsh-update.sh - pull all vcsh repos and send desktop notifications
 # On a successful pull: notifies with SHA, commit message, and per-file +/- stats.
 # On a merge conflict:  aborts the merge (leaving no conflict markers on disk)
 #                       and notifies with the repo name and git diff output.
 
 # Prevent concurrent runs
-exec 9>/tmp/vcsh-update.lock
+exec 9>/tmp/cron-vcsh-update.lock
 flock --nonblock 9 || exit 0
 
 _html_escape() { sed 's/\x1b\[[0-9;]*m//g; s/^─\+$/'"$(printf '─%.0s' {1..63})"'/; s/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'; }
@@ -70,40 +70,48 @@ _pull_repo() {
     fi
 }
 
-# Fetch remote branch OIDs in a single GitHub GraphQL request
-repos=()
-local_oids=()
-query='query{repositoryOwner(login:"sabrehagen"){'
-i=0
-while IFS= read -r repo; do
-    repo_dir=$HOME/.config/vcsh/repo.d/$repo.git
-    branch=$(git --git-dir $repo_dir symbolic-ref --short HEAD 2>/dev/null) || continue
-    local_oid=$(git --git-dir $repo_dir rev-parse --verify refs/remotes/origin/$branch 2>/dev/null) || local_oid=''
-    repos+=($repo)
-    local_oids+=("$local_oid")
-    query+="r$i:repository(name:\"$repo\"){ref(qualifiedName:\"refs/heads/$branch\"){target{oid}}}"
-    (( ++i ))
-done < <(vcsh list)
-query+='}}'
+_sync() {
+    # Fetch remote branch OIDs in a single GitHub GraphQL request
+    local repos=()
+    local local_oids=()
+    local query='query{repositoryOwner(login:"sabrehagen"){'
+    local i=0
+    while IFS= read -r repo; do
+        repo_dir=$HOME/.config/vcsh/repo.d/$repo.git
+        branch=$(git --git-dir $repo_dir symbolic-ref --short HEAD 2>/dev/null) || continue
+        local_oid=$(git --git-dir $repo_dir rev-parse --verify refs/remotes/origin/$branch 2>/dev/null) || local_oid=''
+        repos+=($repo)
+        local_oids+=("$local_oid")
+        query+="r$i:repository(name:\"$repo\"){ref(qualifiedName:\"refs/heads/$branch\"){target{oid}}}"
+        (( ++i ))
+    done < <(vcsh list)
+    query+='}}'
 
-stale_repos=()
-while IFS=$'\t' read -r idx remote_oid; do
-    if test ${remote_oid:+x} && [ "$remote_oid" != "${local_oids[$idx]}" ]; then
-        stale_repos+=(${repos[$idx]})
-    fi
-done < <(gh api graphql --raw-field query="$query" --jq '.data.repositoryOwner | to_entries[] | select(.value.ref.target.oid != null) | "\(.key | ltrimstr("r"))\t\(.value.ref.target.oid)"' 2>/dev/null)
+    local stale_repos=()
+    while IFS=$'\t' read -r idx remote_oid; do
+        if test ${remote_oid:+x} && [ "$remote_oid" != "${local_oids[$idx]}" ]; then
+            stale_repos+=(${repos[$idx]})
+        fi
+    done < <(gh api graphql --raw-field query="$query" --jq '.data.repositoryOwner | to_entries[] | select(.value.ref.target.oid != null) | "\(.key | ltrimstr("r"))\t\(.value.ref.target.oid)"' 2>/dev/null)
 
-(( ${#stale_repos[@]} == 0 )) && exit 0
+    (( ${#stale_repos[@]} == 0 )) && return 0
 
-# Ensure a ControlMaster is running before pulling
-ssh -O check git@github.com &>/dev/null || ssh -fNM git@github.com 2>/dev/null
-for _ in $(seq 50); do ssh -O check git@github.com &>/dev/null && break; sleep 0.1; done
-ssh -O check git@github.com &>/dev/null || exit 0
+    # Ensure a ControlMaster is running before pulling
+    ssh -O check git@github.com &>/dev/null || ssh -fNM git@github.com 2>/dev/null
+    for _ in $(seq 50); do ssh -O check git@github.com &>/dev/null && break; sleep 0.1; done
+    ssh -O check git@github.com &>/dev/null || return 0
 
-max_jobs=5
-running=0
-for repo in "${stale_repos[@]}"; do
-    _pull_repo "$repo" &
-    (( ++running >= max_jobs )) && { wait -n; ((running--)); }
+    local max_jobs=5
+    local running=0
+    for repo in "${stale_repos[@]}"; do
+        _pull_repo "$repo" &
+        (( ++running >= max_jobs )) && { wait -n; ((running--)); }
+    done
+    wait
+}
+
+# Poll remote dotfiles repos every 5 minutes
+while true; do
+    _sync
+    sleep 300
 done
-wait
