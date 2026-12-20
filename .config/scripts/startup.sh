@@ -217,11 +217,13 @@ tmux new-session \
 #   2>/dev/null
 
 # Start picom
-tmux new-session \
-  -d \
-  -s picom \
-  picom \
-  2>/dev/null
+if [ "$DESKTOP_ENVIRONMENT_X_HEADLESS" != 1 ]; then
+  tmux new-session \
+    -d \
+    -s picom \
+    picom \
+    2>/dev/null
+fi
 
 # Start postgres
 tmux new-session \
