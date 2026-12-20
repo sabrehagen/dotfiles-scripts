@@ -23,7 +23,6 @@ fi
 
 exec /usr/bin/thorium-browser \
   --force-device-scale-factor=$SCALE_FACTOR \
-  --force-renderer-accessibility \
   --hide-crash-restore-bubble \
   --remote-debugging-port=9222 \
   --restore-last-session \

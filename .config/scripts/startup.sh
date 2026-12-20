@@ -139,13 +139,6 @@ if [ $HOSTNAME = $SERVER_HOSTNAME ]; then
     2>/dev/null
 fi
 
-# Start hintsd
-tmux new-session \
-  -d \
-  -s hintsd \
-  hintsd \
-  2>/dev/null
-
 # Start hotplug focusrite
 tmux new-session \
   -d \
