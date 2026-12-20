@@ -22,7 +22,12 @@ tmux new-session \
   --session \
   2>/dev/null
 
-if [ "$DESKTOP_ENVIRONMENT_X_HEADLESS" != 1 ] && [ -w /dev/tty$DESKTOP_ENVIRONMENT_X_TTY ]; then
+# Disable nvidia egl vendor when no nvidia gpu is present
+if [ ! -e /dev/nvidiactl ]; then
+  sudo rm --force /usr/share/glvnd/egl_vendor.d/10_nvidia.json
+fi
+
+if [ $DESKTOP_ENVIRONMENT_X_HEADLESS != 1 ] && [ -w /dev/tty$DESKTOP_ENVIRONMENT_X_TTY ]; then
   # Use nvidia as primary gpu on non-laptop hosts
   if ! grep -qE '^(8|9|10|11|14)$' /sys/class/dmi/id/chassis_type 2>/dev/null; then
     sudo sed -i 's/"PrimaryGPU" "no"/"PrimaryGPU" "yes"/' /etc/X11/xorg.conf.d/20-nvidia.conf
