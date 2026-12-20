@@ -147,14 +147,10 @@ tmux new-session \
   2>/dev/null
 
 # Start jobber
-sudo install --directory --owner $USER /var/jobber/$(id --user)
 tmux new-session \
   -d \
   -s jobber \
-  /usr/local/libexec/jobberrunner \
-  --tempdir /tmp \
-  --unixsocket /var/jobber/$(id --user)/cmd.sock \
-  $HOME/.jobber \
+  jobberrunner \
   2>/dev/null
 
 # Start mpd
