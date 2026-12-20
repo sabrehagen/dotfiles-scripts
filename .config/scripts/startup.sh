@@ -153,13 +153,6 @@ tmux new-session \
   $HOME/.config/scripts/hotplug-focusrite.sh \
   2>/dev/null
 
-# Start hotplug microphone
-# tmux new-session \
-#   -d \
-#   -s hotplug-microphone \
-#   $HOME/.config/scripts/hotplug-microphone.sh \
-#   2>/dev/null
-
 # Start hotplug monitor
 tmux new-session \
   -d \
@@ -215,13 +208,6 @@ tmux new-session \
   tmux split-window -v -t pipewire-stack pipewire-pulse && \
   tmux split-window -v -t pipewire-stack wireplumber && \
   tmux select-layout -t pipewire-stack even-vertical
-
-# Start jackd
-# tmux new-session \
-#   -d \
-#   -s jackd \
-#   jackd -d alsa -d hw:1 -r 48000 -p 256 -n 2 \
-#   2>/dev/null
 
 # Start pulseaudio
 # tmux new-session \
