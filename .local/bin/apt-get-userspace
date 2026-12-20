@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# origin: https://github.com/heroku/heroku-buildpack-apt/blob/master/bin/compile
 set -e
 
 CACHE_DIR=$HOME/.cache
@@ -11,35 +10,38 @@ APT_SOURCELIST_DIR=$CACHE_DIR/apt/sources
 APT_SOURCEPARTS_DIR=$APT_SOURCELIST_DIR/sources.list.d
 APT_SOURCES=$APT_SOURCELIST_DIR/sources.list
 
-APT_OPTIONS="-o debug::nolocking=true -o dir::cache=$APT_CACHE_DIR -o dir::state=$APT_STATE_DIR -o dir::etc::sourcelist=$APT_SOURCES -o dir::etc::sourceparts=$APT_SOURCEPARTS_DIR"
+APT_OPTIONS="-o APT::Update::Post-Invoke-Success= -o debug::nolocking=true -o dir::cache=$APT_CACHE_DIR -o dir::state=$APT_STATE_DIR -o dir::state::status=/var/lib/dpkg/status -o dir::etc::sourcelist=$APT_SOURCES -o dir::etc::sourceparts=$APT_SOURCEPARTS_DIR"
 
-if [ ! -f $APT_SOURCES ]; then
-  mkdir -p $APT_DATA_DIR
-  mkdir -p $APT_CACHE_DIR/archives/partial
-  mkdir -p $APT_STATE_DIR/lists/partial
-  mkdir -p $APT_SOURCELIST_DIR
+if [ ! -d $APT_SOURCEPARTS_DIR ]; then
+  mkdir --parents \
+    $APT_DATA_DIR \
+    $APT_CACHE_DIR/archives/partial \
+    $APT_STATE_DIR/lists/partial \
+    $APT_SOURCELIST_DIR
 
-  cp /etc/apt/sources.list $APT_SOURCES || true
-  cp -R /etc/apt/sources.list.d $APT_SOURCEPARTS_DIR
+  cp /etc/apt/sources.list $APT_SOURCES 2>/dev/null || touch $APT_SOURCES
+  cp --recursive /etc/apt/sources.list.d $APT_SOURCEPARTS_DIR
 
   apt-get $APT_OPTIONS update
 fi
 
-apt-get $APT_OPTIONS -y --force-yes -d install --reinstall $*
+apt-get $APT_OPTIONS --assume-yes --download-only --no-install-recommends install --reinstall "$@"
 
-for DEB in $(ls -1 $APT_CACHE_DIR/archives/*.deb); do
+for DEB in $APT_CACHE_DIR/archives/*.deb; do
+  [ -e "$DEB" ] || continue
   echo Installing $(basename $DEB)
-  dpkg -x $DEB $APT_DATA_DIR/
+  dpkg --extract $DEB $APT_DATA_DIR/
   rm $DEB
 done
 
-find $APT_DATA_DIR -type f -ipath '*/pkgconfig/*.pc' -print0 | xargs -0 --no-run-if-empty -n 1 sed -i -e 's!^prefix=\(.*\)$!prefix='$APT_DATA_DIR'\1!g'
+# Rewrite python3 shebangs so extracted scripts use PATH
+find $APT_DATA_DIR/usr/bin -maxdepth 1 -type f -exec grep --files-with-matches --regexp '^#![[:space:]]*/usr/bin/python3' {} + 2>/dev/null | \
+  xargs --no-run-if-empty sed --in-place --regexp-extended '1s;^#![[:space:]]*/usr/bin/python3;#!/usr/bin/env python3;'
 
-APT_PATH=$APT_DATA_DIR/bin:$APT_DATA_DIR/sbin:$APT_DATA_DIR/usr/bin:$APT_DATA_DIR/usr/sbin
-APT_LD_LIBRARY_PATH=$APT_DATA_DIR/usr/lib/x86_64-linux-gnu:$APT_DATA_DIR/usr/lib/i386-linux-gnu:$APT_DATA_DIR/usr/lib
-
-# Make user's shell use the local apt library paths
-if [[ $PATH =~ $APT_DATA_DIR ]] && [[ -f $HOME/.bashrc ]]; then
-  echo export PATH=$APT_PATH:$PATH >> $HOME/.bashrc
-  echo export LD_LIBRARY_PATH=$APT_LD_LIBRARY_PATH >> $HOME/.bashrc
+# Create alternatives symlink skipped by dpkg --extract
+if [ -x $APT_DATA_DIR/usr/bin/figlet-figlet ] && [ ! -e $APT_DATA_DIR/usr/bin/figlet ]; then
+  ln --symbolic figlet-figlet $APT_DATA_DIR/usr/bin/figlet
 fi
+
+find $APT_DATA_DIR -type f -ipath '*/pkgconfig/*.pc' -print0 | \
+  xargs --null --no-run-if-empty --max-args 1 sed --in-place --expression "s!^prefix=\(.*\)\$!prefix=$APT_DATA_DIR\1!g"
