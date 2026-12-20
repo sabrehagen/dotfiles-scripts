@@ -217,7 +217,7 @@ tmux new-session \
 #   2>/dev/null
 
 # Start picom
-if [ ${DESKTOP_ENVIRONMENT_X_HEADLESS:-0} != 1 ]; then
+if [ $DESKTOP_ENVIRONMENT_X_HEADLESS != 1 ]; then
   tmux new-session \
     -d \
     -s picom \
