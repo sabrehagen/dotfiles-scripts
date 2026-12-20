@@ -153,13 +153,6 @@ tmux new-session \
   $HOME/.config/scripts/hotplug-monitor.sh \
   2>/dev/null
 
-# Start monitoring
-tmux new-session \
-  -d \
-  -s monitoring \
-  $HOME/.config/monitoring/start.sh \
-  2>/dev/null
-
 # Start mpd
 tmux new-session \
   -d \
