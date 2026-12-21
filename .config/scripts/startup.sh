@@ -249,7 +249,7 @@ if [ $HOSTNAME != $SERVER_HOSTNAME ]; then
 fi
 
 # Start selkies
-if [ $DESKTOP_ENVIRONMENT_X_HEADLESS = 1 ] || [ ! -w /dev/tty$DESKTOP_ENVIRONMENT_X_TTY ]; then
+if [ $DESKTOP_ENVIRONMENT_X_HEADLESS = 1 ]; then
   tmux new-session \
     -d \
     -s selkies \
