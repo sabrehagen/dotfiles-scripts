@@ -43,18 +43,11 @@ if [ $DESKTOP_ENVIRONMENT_X_HEADLESS != 1 ] && [ -w /dev/tty$DESKTOP_ENVIRONMENT
   # Switch to the virtual terminal
   sudo chvt $DESKTOP_ENVIRONMENT_X_TTY
 else
-  # Start vnc x server if in a headless environment
+  # Start headless x server
   tmux new-session \
     -d \
-    -s vnc-server \
-    vncserver $DESKTOP_ENVIRONMENT_X_DISPLAY \
-    -autokill \
-    -cleanstale \
-    -fg \
-    -geometry 1920x1080 \
-    -localhost true \
-    -SecurityTypes none \
-    -xstartup $HOME/.xinitrc \
+    -s x11 \
+    $HOME/.config/scripts/xvfb.sh \
     2>/dev/null
 fi
 
@@ -255,6 +248,15 @@ if [ $HOSTNAME != $SERVER_HOSTNAME ]; then
     2>/dev/null
 fi
 
+# Start selkies
+if [ $DESKTOP_ENVIRONMENT_X_HEADLESS = 1 ] || [ ! -w /dev/tty$DESKTOP_ENVIRONMENT_X_TTY ]; then
+  tmux new-session \
+    -d \
+    -s selkies \
+    $HOME/.config/scripts/selkies.sh \
+    2>/dev/null
+fi
+
 # Start ssh-agent
 tmux new-session \
   -d \
@@ -332,15 +334,6 @@ if [ $HOSTNAME = $SERVER_HOSTNAME ]; then
     vikunja \
     2>/dev/null
 fi
-
-# Start vnc client
-tmux new-session \
-  -d \
-  -s vnc-client \
-  $DESKTOP_ENVIRONMENT_SOURCE_NOVNC/utils/launch.sh \
-  --listen 8080 \
-  --vnc localhost:5901 \
-  2>/dev/null
 
 # Launch wallpaper daemon
 tmux new-session \
