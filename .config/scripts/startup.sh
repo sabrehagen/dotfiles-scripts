@@ -119,6 +119,8 @@ if [ $SECRETS_EXIST -eq 0 ]; then
     --foreground \
     --replace \
     2>/dev/null
+
+  until test -S $XDG_RUNTIME_DIR/keyring/control; do sleep 0.1; done
 fi
 
 # Start handy
@@ -239,8 +241,19 @@ tmux new-session \
   redshift -l 48.8619:2.4506 -t 6500:3600 \
   2>/dev/null
 
+# Restore i3 layout
+if [ $SECRETS_EXIST -eq 0 ]; then
+  tmux new-session \
+    -d \
+    -s restore-layout \
+    $HOME/.config/i3/restore-layout.sh \
+    2>/dev/null
+
+  tmux set-option -t restore-layout remain-on-exit on
+fi
+
 # Start screenpipe
-if [ $HOSTNAME != $SERVER_HOSTNAME ]; then
+if [ $SECRETS_EXIST -eq 0 ] && [ $HOSTNAME != $SERVER_HOSTNAME ]; then
   tmux new-session \
     -d \
     -s screenpipe \
