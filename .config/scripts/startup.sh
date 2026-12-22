@@ -119,8 +119,6 @@ if [ $SECRETS_EXIST -eq 0 ]; then
     --foreground \
     --replace \
     2>/dev/null
-
-  until test -S $XDG_RUNTIME_DIR/keyring/control; do sleep 0.1; done
 fi
 
 # Start handy
