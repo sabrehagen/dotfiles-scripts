@@ -57,6 +57,13 @@ until xset -q >/dev/null; do sleep 0.1; done
 # Check if secrets required for private services exist
 SECRETS_EXIST=$(test -d $HOME/.ssh-private; echo $?)
 
+# Start arbtt
+tmux new-session \
+  -d \
+  -s arbtt \
+  arbtt-capture \
+  2>/dev/null
+
 # Start cron dotfiles build watcher
 tmux new-session \
   -d \
