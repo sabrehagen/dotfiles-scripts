@@ -64,6 +64,13 @@ tmux new-session \
   arbtt-capture \
   2>/dev/null
 
+# Start arbtt dashboard
+tmux new-session \
+  -d \
+  -s arbtt-dashboard \
+  $HOME/.config/arbtt/server.py \
+  2>/dev/null
+
 # Start cron dotfiles build watcher
 tmux new-session \
   -d \
